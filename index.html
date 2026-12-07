@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Listen to piano rendering, codec reconstruction, historical restoration, and stereo control examples from PianoPoet.">
+  <title>PianoPoet: Unifying Piano Transcription and Rendering via Autoregressive Modeling</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main">
+    <header class="paper-header">
+      <h1><strong>PianoPoet:</strong> Unifying Piano Transcription and Rendering via Autoregressive Modeling</h1>
+      <p class="authors">
+        <span>Louis Bradshaw<sup>1,2,*,†</sup>,</span>
+        <span>Zhi Zhong<sup>1,*</sup>,</span>
+        <span>Shuyang Cui<sup>1</sup>,</span>
+        <span>Keisuke Toyama<sup>1</sup>,</span>
+        <span>Kin Wai Cheuk<sup>1</sup>,</span>
+        <span>Christian Simon<sup>1</sup>,</span>
+        <span>Seungheon Doh<sup>1</sup>,</span>
+        <span>Qiyu Wu<sup>1</sup>,</span>
+        <span>Wei-Hsiang Liao<sup>1</sup>,</span>
+        <span>Shusuke Takahashi<sup>1</sup>,</span>
+        <span>Yuki Mitsufuji<sup>1</sup></span>
+      </p>
+      <p class="affiliations">
+        <span><sup>1</sup> Sony Group Corporation</span>
+        <span><sup>2</sup> Queen Mary University of London</span>
+      </p>
+      <p class="author-notes">* Equal contribution. † Work done during an internship at Sony Group Corporation.</p>
+      <nav class="resource-links" aria-label="Research resources">
+        <a href="https://arxiv.org/abs/XXXX.XXXXX">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 13h6"/>
+          </svg>
+          Paper
+        </a>
+        <a href="https://github.com/ORG/pianopoet">
+          <img src="icons/github.svg" width="20" height="20" alt="">
+          GitHub
+        </a>
+        <a href="https://huggingface.co/ORG/pianopoet">
+          <img src="icons/huggingface.svg" width="20" height="20" alt="">
+          Hugging Face
+        </a>
+      </nav>
+    </header>
+
+    <section id="overview" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Overview</h2>
+      <figure class="architecture">
+        <a href="figs/fig_model6.png" aria-label="Open the full-size PianoPoet architecture figure">
+          <img src="figs/fig_model6.png" width="2400" height="713"
+            alt="A shared Transformer handles transcription from semantic audio frames to MIDI and rendering from MIDI to acoustic tokens.">
+        </a>
+      </figure>
+      <p>
+        PianoPoet uses a single autoregressive Transformer checkpoint to transcribe solo piano recordings into MIDI and render MIDI as full-band stereo audio.
+        The two tasks share a MIDI tokenizer and use different audio representations.
+        Transcription reads continuous semantic audio frames, while rendering predicts discrete acoustic tokens from a piano-specific codec.
+        On MAESTRO, PianoPoet improves on prior unified models, achieves the highest note-level F<sub>1</sub> scores among the evaluated generative transcription methods, and outperforms specialized rendering methods on most metrics.
+        Ablations show that the shared model performs comparably to separately trained models.
+      </p>
+    </section>
+
+    <section id="rendering" aria-labelledby="rendering-heading">
+      <h2 id="rendering-heading">Piano rendering</h2>
+      <p>Compare PianoPoet and five rendering baselines with the original recordings. Switch methods to hear the same point in any of ten performances from the <a href="https://arxiv.org/abs/1810.12247">MAESTRO test set</a>.</p>
+      <div class="comparison" id="rendering-demo" role="group" aria-label="Piano rendering comparison"></div>
+    </section>
+
+    <section id="codec" aria-labelledby="codec-heading">
+      <h2 id="codec-heading">Piano audio codec</h2>
+      <p>Compare how neural audio codecs reconstruct the same MAESTRO recordings. The two PianoPoet DAC variants let you hear the effect of semantic distillation.</p>
+      <div class="comparison" id="codec-demo" role="group" aria-label="Piano audio codec comparison"></div>
+    </section>
+
+    <section id="restoration" aria-labelledby="restoration-heading">
+      <h2 id="restoration-heading">Historical piano restoration</h2>
+      <p>PianoPoet transcribes a noisy recording to MIDI and then renders that MIDI with a five-second clean piano prompt. This is a zero-shot use of the same checkpoint in both directions. The specialized baseline applies a <a href="https://arxiv.org/abs/2202.08702">two-stage U-Net denoiser</a> followed by the <a href="https://arxiv.org/abs/2403.18636">BABE-2 diffusion equalizer</a>.</p>
+      <div class="comparison" id="restoration-demo" data-layout="ab" role="group" aria-label="Historical restoration comparison">
+        <div class="restoration-inputs" data-inputs>
+          <div>
+            <h3>Original recording</h3>
+            <p><a data-original target="_blank" rel="noopener">Listen on YouTube</a> (first 30 seconds)</p>
+          </div>
+          <div>
+            <h3>Clean audio prompt <span class="detail">5 seconds</span></h3>
+            <audio controls preload="none" src="audio/restoration/pianopoet/clean_prompt.mp3" aria-label="Clean audio prompt"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stereo-control" aria-labelledby="stereo-heading">
+      <h2 id="stereo-heading">Stereo-position control</h2>
+      <p>The three outputs use the same MIDI transcription of a Chopin performance. Each five-second reference prompt changes the apparent position and room sound of the 30-second stereo rendering. Listen with headphones to compare them.</p>
+      <div class="stereo-grid">
+        <article>
+          <h3>Dry / left</h3>
+          <div class="audio-pair">
+            <p>Prompt</p>
+            <audio controls preload="none" src="audio/stereo-control/dry-left-prompt.mp3" aria-label="Dry left prompt"></audio>
+            <p>Rendering</p>
+            <audio controls preload="none" src="audio/stereo-control/dry-left/u-VgyjLS3ok.mp3" aria-label="Dry left rendering"></audio>
+          </div>
+        </article>
+        <article>
+          <h3>Wet / center</h3>
+          <div class="audio-pair">
+            <p>Prompt</p>
+            <audio controls preload="none" src="audio/restoration/pianopoet/clean_prompt.mp3" aria-label="Wet center prompt"></audio>
+            <p>Rendering</p>
+            <audio controls preload="none" src="audio/restoration/pianopoet/u-VgyjLS3ok.mp3" aria-label="Wet center rendering"></audio>
+          </div>
+        </article>
+        <article>
+          <h3>Dry / right</h3>
+          <div class="audio-pair">
+            <p>Prompt</p>
+            <audio controls preload="none" src="audio/stereo-control/dry-right-prompt.mp3" aria-label="Dry right prompt"></audio>
+            <p>Rendering</p>
+            <audio controls preload="none" src="audio/stereo-control/dry-right/u-VgyjLS3ok.mp3" aria-label="Dry right rendering"></audio>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="citation" aria-labelledby="citation-heading">
+      <h2 id="citation-heading">Citation</h2>
+      <div class="citation-box">
+        <button id="copy-citation" type="button" aria-label="Copy BibTeX citation" hidden>Copy</button>
+        <pre><code id="citation-text">@misc{pianopoet,
+  title         = {PAPER TITLE},
+  author        = {AUTHOR LIST},
+  year          = {YEAR},
+  eprint        = {XXXX.XXXXX},
+  archivePrefix = {arXiv}
+}</code></pre>
+      </div>
+      <p id="citation-status" role="status"></p>
+    </section>
+  </main>
+
+  <template id="comparison-template">
+    <div class="comparison-header">
+      <div class="example-nav" role="group" aria-label="Select a performance">
+        <button type="button" data-previous>Previous</button>
+        <p class="performance" data-performance aria-live="polite"></p>
+        <button type="button" data-next>Next</button>
+      </div>
+      <label class="range-option" data-range-option>
+        Playback range
+        <select data-range>
+          <option value="excerpt">Selected excerpt</option>
+          <option value="full">30-second preview</option>
+        </select>
+      </label>
+    </div>
+    <div class="transport">
+      <button class="play-button" type="button" data-play>Play</button>
+      <label>Position <input data-seek type="range" step="0.05" value="0"></label>
+      <span class="timestamp" data-time aria-hidden="true"></span>
+    </div>
+    <div class="method-buttons" data-methods role="group" aria-label="Audio versions"></div>
+    <audio preload="none"></audio>
+    <p class="playback-status" data-status role="status"></p>
+  </template>
+
+  <noscript>
+    <p class="noscript">Enable JavaScript to use the listening comparisons.</p>
+  </noscript>
+</body>
+</html>
